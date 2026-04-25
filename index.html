@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Game of Life</title>
+  </head>
+  <body>
+    <canvas id="canvas"></canvas>
+
+    <script>
+      const rows = 1000;
+      const cols = 100;
+      const cellSize = 5;
+
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = cols * cellSize;
+      canvas.height = rows * cellSize;
+
+ 
+      let mat = Array.from({ length: rows }, () =>
+        Array.from({ length: cols }, () => (Math.random() > 0.5 ? 1 : 0))
+      );
+
+      function check_neighbours(grid, i, j) {
+        const directions = [
+          [-1, -1], [-1, 0], [-1, 1],
+          [ 0, -1],          [ 0, 1],
+          [ 1, -1], [ 1, 0], [ 1, 1],
+        ];
+
+        let alive = 0;
+        for (const [dr, dc] of directions) {
+          const newRow = i + dr;
+          const newCol = j + dc;
+          if (newRow >= 0 && newRow < rows && newCol >= 0 && newCol < cols) {
+            if (grid[newRow][newCol] == 1) alive++;
+          }
+        }
+        return alive;
+      }
+
+      function update() {
+        let next = Array.from({ length: rows }, () => new Array(cols).fill(0));
+
+        for (let i = 0; i < rows; i++) {
+          for (let j = 0; j < cols; j++) {
+            let neigh = check_neighbours(mat, i, j);
+            if (mat[i][j] == 1 && neigh < 2) next[i][j] = 0;
+            else if (mat[i][j] == 1 && (neigh == 2 || neigh == 3)) next[i][j] = 1;
+            else if (mat[i][j] == 1 && neigh > 3) next[i][j] = 0;
+            else if (mat[i][j] == 0 && neigh == 3) next[i][j] = 1;
+          }
+        }
+
+        mat = next;
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < rows; i++) {
+          for (let j = 0; j < cols; j++) {
+            ctx.fillStyle = mat[i][j] == 1 ? "black" : "white";
+            ctx.fillRect(j * cellSize, i * cellSize, cellSize, cellSize);
+
+            // grid lines
+            ctx.strokeStyle = "#eee";
+            ctx.strokeRect(j * cellSize, i * cellSize, cellSize, cellSize);
+          }
+        }
+      }
+
+      function gameLoop() {
+        update();
+        draw();
+        requestAnimationFrame(gameLoop);
+      }
+
+      gameLoop();
+    </script>
+  </body>
+</html>
